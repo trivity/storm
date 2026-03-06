@@ -56,6 +56,17 @@ export default function Layout({ children }) {
                 </Link>
               );
             })}
+            {['admin', 'superadmin'].includes(user?.role) && (
+              <div className="pt-3 border-t border-gray-800 mt-3">
+                <Link
+                  to="/admin"
+                  className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-red-400 hover:text-red-300 hover:bg-red-900/20 transition-colors"
+                >
+                  <span>🛡️</span>
+                  Admin Panel
+                </Link>
+              </div>
+            )}
           </nav>
 
           {/* User */}

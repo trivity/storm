@@ -110,4 +110,31 @@ export const metricsAPI = {
   byAd: () => api.get('/metrics/by-ad'),
 };
 
+// Admin
+export const adminAPI = {
+  // Users
+  listUsers: (params) => api.get('/admin/users', { params }),
+  getUser: (id) => api.get(`/admin/users/${id}`),
+  updateUser: (id, data) => api.put(`/admin/users/${id}`, data),
+  suspendUser: (id, reason) => api.post(`/admin/users/${id}/suspend`, { reason }),
+  unsuspendUser: (id) => api.post(`/admin/users/${id}/unsuspend`),
+  impersonateUser: (id) => api.post(`/admin/users/${id}/impersonate`),
+  deleteUser: (id) => api.delete(`/admin/users/${id}`),
+  // Settings
+  getSettings: () => api.get('/admin/settings'),
+  updateSettings: (settings) => api.put('/admin/settings', { settings }),
+  updateSetting: (key, value) => api.put(`/admin/settings/${key}`, { value }),
+  getActivityLog: (params) => api.get('/admin/settings/activity-log', { params }),
+  // Metrics
+  getOverview: () => api.get('/admin/metrics/overview'),
+  getSignups: (params) => api.get('/admin/metrics/signups', { params }),
+  getStormMetrics: () => api.get('/admin/metrics/storms'),
+};
+
+// Stripe
+export const stripeAPI = {
+  createCheckout: (tier) => api.post('/stripe/create-checkout', { tier }),
+  createPortal: () => api.post('/stripe/create-portal'),
+};
+
 export default api;

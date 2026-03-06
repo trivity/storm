@@ -19,7 +19,7 @@ router.get('/profile', authenticate, async (req, res, next) => {
     const { rows } = await db.query(
       `SELECT id, email, company_name, first_name, last_name, phone,
               subscription_tier, subscription_status, trial_ends_at,
-              notification_email, notification_sms, email_verified, created_at
+              notification_email, notification_sms, email_verified, role, created_at
        FROM users WHERE id = $1`,
       [req.user.id]
     );

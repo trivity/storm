@@ -12,6 +12,8 @@ const stormRoutes = require('./routes/storms');
 const adRoutes = require('./routes/ads');
 const campaignRoutes = require('./routes/campaigns');
 const metricsRoutes = require('./routes/metrics');
+const adminRoutes = require('./routes/admin/index');
+const stripeRoutes = require('./routes/stripe');
 const { errorHandler } = require('./middleware/errorHandler');
 const { startStormDetectionJob } = require('./jobs/stormDetectionJob');
 const { startMetricsSyncJob } = require('./jobs/metricsSync');
@@ -41,6 +43,9 @@ const authLimiter = rateLimit({
 app.use('/api/', apiLimiter);
 app.use('/api/auth/', authLimiter);
 
+// Stripe webhook needs raw body — must come BEFORE express.json()
+app.use('/api/stripe/webhook', express.raw({ type: 'application/json' }));
+
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
 
@@ -58,6 +63,8 @@ app.use('/api/storms', stormRoutes);
 app.use('/api/ads', adRoutes);
 app.use('/api/campaigns', campaignRoutes);
 app.use('/api/metrics', metricsRoutes);
+app.use('/api/admin', adminRoutes);
+app.use('/api/stripe', stripeRoutes);
 
 // 404 handler
 app.use((req, res) => {
