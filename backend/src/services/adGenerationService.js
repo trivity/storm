@@ -1,7 +1,23 @@
 const Anthropic = require('@anthropic-ai/sdk');
 const db = require('../config/database');
+const { decrypt } = require('../config/encryption');
 
-const client = new Anthropic({ apiKey: process.env.CLAUDE_API_KEY });
+async function getAnthropicClient(userId) {
+  // Prefer user's own key if connected
+  const { rows } = await db.query(
+    "SELECT encrypted_api_key FROM connected_accounts WHERE user_id = $1 AND provider = 'anthropic' AND is_active = TRUE LIMIT 1",
+    [userId]
+  );
+  if (rows.length > 0 && rows[0].encrypted_api_key) {
+    return new Anthropic({ apiKey: decrypt(rows[0].encrypted_api_key) });
+  }
+  // Fall back to platform key
+  const { rows: settingRows } = await db.query(
+    "SELECT value FROM platform_settings WHERE key = 'claude_api_key' LIMIT 1"
+  );
+  const platformKey = settingRows.length > 0 ? decrypt(settingRows[0].value) : process.env.CLAUDE_API_KEY;
+  return new Anthropic({ apiKey: platformKey });
+}
 
 const CALL_TO_ACTIONS = [
   'LEARN_MORE',
@@ -45,6 +61,7 @@ function getSizeName(inches) {
 async function generateAdCopy(event, serviceArea, user, options = {}) {
   const { numVariants = 3, tone = 'urgent', callToAction = 'LEARN_MORE' } = options;
 
+  const client = await getAnthropicClient(user.id);
   const stormContext = buildStormContext(event, serviceArea, user.company_name);
 
   const prompt = `You are an expert digital advertising copywriter specializing in storm damage restoration and roofing services.

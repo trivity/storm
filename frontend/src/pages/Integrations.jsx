@@ -42,6 +42,14 @@ const PROVIDERS = [
     ],
   },
   {
+    id: 'anthropic',
+    name: 'Claude / Anthropic (AI)',
+    icon: '🤖',
+    description: 'Use your own Anthropic API key for AI ad generation. Falls back to platform key if not set.',
+    docsUrl: 'https://console.anthropic.com/settings/keys',
+    fields: [{ key: 'api_key', label: 'API Key', placeholder: 'sk-ant-...', secret: true }],
+  },
+  {
     id: 'openweathermap',
     name: 'OpenWeatherMap (Premium)',
     icon: '🌤️',

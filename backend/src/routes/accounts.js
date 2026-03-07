@@ -8,7 +8,7 @@ const { encrypt, decrypt } = require('../config/encryption');
 
 const router = express.Router();
 
-const VALID_PROVIDERS = ['meta', 'twilio', 'textgrid', 'resend', 'openweathermap', 'tomorrow_io'];
+const VALID_PROVIDERS = ['meta', 'twilio', 'textgrid', 'resend', 'openweathermap', 'tomorrow_io', 'anthropic'];
 
 // POST /api/accounts/connect
 router.post(
