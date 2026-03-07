@@ -30,6 +30,18 @@ const PROVIDERS = [
     ],
   },
   {
+    id: 'textgrid',
+    name: 'TextGrid (SMS)',
+    icon: '💬',
+    description: 'Alternative SMS provider via TextGrid. Use if you prefer TextGrid over Twilio.',
+    docsUrl: 'https://textgrid.com',
+    fields: [
+      { key: 'api_key', label: 'Account SID', placeholder: 'Your TextGrid Account SID', secret: true },
+      { key: 'api_secret', label: 'Auth Token', placeholder: 'Your TextGrid Auth Token', secret: true },
+      { key: 'account_name', label: 'From Phone Number', placeholder: '+15551234567' },
+    ],
+  },
+  {
     id: 'openweathermap',
     name: 'OpenWeatherMap (Premium)',
     icon: '🌤️',
@@ -104,6 +116,19 @@ function ProviderCard({ provider, connected, onConnect, onDisconnect }) {
         </div>
       )}
 
+      {!connected && provider.docsUrl && (
+        <div className="mt-2">
+          <a
+            href={provider.docsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-blue-400 hover:text-blue-300 text-xs underline"
+          >
+            View {provider.name.split(' ')[0]} docs →
+          </a>
+        </div>
+      )}
+
       {showForm && (
         <form onSubmit={handleSubmit} className="mt-4 space-y-3 border-t border-gray-800 pt-4">
           {provider.fields.map((field) => (
@@ -172,6 +197,14 @@ export default function Integrations() {
         <h1 className="text-white text-2xl font-bold">Integrations</h1>
         <p className="text-gray-400 text-sm mt-1">Connect your own API keys — you control your data and billing</p>
       </div>
+
+      {/* SMS provider note */}
+      {accounts.some((a) => a.provider === 'twilio' && a.is_active) &&
+       accounts.some((a) => a.provider === 'textgrid' && a.is_active) && (
+        <div className="mb-4 px-4 py-3 bg-yellow-900/20 border border-yellow-700/50 rounded-lg text-yellow-400 text-sm">
+          Both Twilio and TextGrid are connected. Twilio will be used for SMS alerts. Disconnect Twilio to use TextGrid instead.
+        </div>
+      )}
 
       <div className="space-y-4">
         {PROVIDERS.map((provider) => {

@@ -19,12 +19,13 @@ async function sendStormNotifications(newEvents) {
       }
 
       if (user.notification_sms) {
-        const { rows: twilioAccounts } = await db.query(
-          "SELECT * FROM connected_accounts WHERE user_id = $1 AND provider = 'twilio' AND is_active = TRUE",
+        // Support Twilio and TextGrid — use whichever the user has connected (Twilio takes priority)
+        const { rows: smsAccounts } = await db.query(
+          "SELECT * FROM connected_accounts WHERE user_id = $1 AND provider IN ('twilio', 'textgrid') AND is_active = TRUE ORDER BY CASE provider WHEN 'twilio' THEN 1 WHEN 'textgrid' THEN 2 END LIMIT 1",
           [user.id]
         );
-        if (twilioAccounts.length > 0 && user.phone) {
-          await smsService.sendStormAlert(user, event, serviceArea, twilioAccounts[0]);
+        if (smsAccounts.length > 0 && user.phone) {
+          await smsService.sendStormAlert(user, event, serviceArea, smsAccounts[0]);
         }
       }
 
