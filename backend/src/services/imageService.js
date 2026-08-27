@@ -1,4 +1,3 @@
-const puppeteer = require('puppeteer');
 const AWS = require('aws-sdk');
 const path = require('path');
 const { v4: uuidv4 } = require('uuid');
@@ -86,12 +85,32 @@ function buildMapHtml(event, serviceArea) {
 </html>`;
 }
 
+// Required lazily: puppeteer bundles/needs a Chrome binary, which is unavailable
+// on serverless platforms. Keeping it out of the module's import graph means the
+// rest of the API still boots there and only this endpoint reports the problem.
+function loadPuppeteer() {
+  try {
+    return require('puppeteer');
+  } catch (err) {
+    const e = new Error(
+      'Storm image generation needs Chrome, which is not available in this deployment. ' +
+      'Run the API on a host with Chrome (the provided Dockerfile installs it).'
+    );
+    e.status = 501;
+    throw e;
+  }
+}
+
 async function captureAdImage(event, serviceArea) {
+  const puppeteer = loadPuppeteer();
   let browser;
   try {
     browser = await puppeteer.launch({
       args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'],
       headless: 'new',
+      ...(process.env.PUPPETEER_EXECUTABLE_PATH
+        ? { executablePath: process.env.PUPPETEER_EXECUTABLE_PATH }
+        : {}),
     });
 
     const page = await browser.newPage();

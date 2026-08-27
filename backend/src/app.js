@@ -14,11 +14,16 @@ const campaignRoutes = require('./routes/campaigns');
 const metricsRoutes = require('./routes/metrics');
 const adminRoutes = require('./routes/admin/index');
 const stripeRoutes = require('./routes/stripe');
+const cronRoutes = require('./routes/cron');
 const { errorHandler } = require('./middleware/errorHandler');
-const { startStormDetectionJob } = require('./jobs/stormDetectionJob');
-const { startMetricsSyncJob } = require('./jobs/metricsSync');
 
 const app = express();
+
+// Behind Vercel's proxy the client IP only arrives via X-Forwarded-For, which
+// express-rate-limit refuses to read unless the app trusts the proxy.
+if (process.env.VERCEL) {
+  app.set('trust proxy', 1);
+}
 
 // Security middleware
 app.use(helmet());
@@ -65,6 +70,7 @@ app.use('/api/campaigns', campaignRoutes);
 app.use('/api/metrics', metricsRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/stripe', stripeRoutes);
+app.use('/api/cron', cronRoutes);
 
 // 404 handler
 app.use((req, res) => {
@@ -73,17 +79,5 @@ app.use((req, res) => {
 
 // Error handler
 app.use(errorHandler);
-
-const PORT = process.env.PORT || 5000;
-
-app.listen(PORT, () => {
-  console.log(`StormDetectAI API running on port ${PORT}`);
-
-  // Start background jobs
-  if (process.env.NODE_ENV !== 'test') {
-    startStormDetectionJob();
-    startMetricsSyncJob();
-  }
-});
 
 module.exports = app;

@@ -1,0 +1,14 @@
+{
+  "rewrites": [
+    { "source": "/(.*)", "destination": "/api/index.js" }
+  ],
+  "functions": {
+    "api/index.js": {
+      "maxDuration": 60
+    }
+  },
+  "crons": [
+    { "path": "/api/cron/storm-detection", "schedule": "*/15 * * * *" },
+    { "path": "/api/cron/metrics-sync", "schedule": "0 * * * *" }
+  ]
+}
